@@ -7,7 +7,7 @@ const jwt=require("jsonwebtoken");
 
 
 
-const register=(req,res)=>{
+const register=async (req,res)=>{
 
     try{
         validate(req.body);
@@ -17,7 +17,7 @@ const register=(req,res)=>{
         
 
        const user= await User.create(req.body);
-       const token=jwt.sign({_id:user._id,emailId:emailId},"process.env.JWT_KEY",{expiresIn: 60*60});
+       const token=jwt.sign({_id:user._id,emailId:emailId},process.env.JWT_KEY,{expiresIn: 60*60});
         res.cookie('token',token,{maxAge: 60*60*1000});
         res.status(201).send("User Registered Successfully");
 
@@ -38,7 +38,7 @@ const login=async(req,res)=>{
         }
         const user=await User.findOne({emailId});
 
-       const match= bcrypt.compare(password,req.body);
+       const match= bcrypt.compare(password,user.password);
 
        if(!match){
         throw new Error("Invalid Credentials");
@@ -52,3 +52,16 @@ const login=async(req,res)=>{
        }
     
     }
+//logout
+const logout=async(req,res)=>{
+
+    try{
+
+    }
+    catch(err){
+        
+    }
+}
+
+
+module.exports={register,login,logout};
